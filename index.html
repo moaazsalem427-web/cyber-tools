@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Tools Hub Pro</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  color: #00ff99;
+  background: black;
+  overflow-x: hidden;
+}
+
+/* MATRIX BACKGROUND */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+
+/* HEADER */
+header {
+  text-align: center;
+  padding: 15px;
+  color: #00ff99;
+}
+
+/* GRID */
+.container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 15px;
+  padding: 15px;
+}
+
+/* CARDS */
+.card {
+  background: rgba(0,0,0,0.8);
+  border: 1px solid #00ff99;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px #00ff99;
+}
+
+input, select, textarea {
+  width: 92%;
+  padding: 8px;
+  margin: 5px 0;
+  background: black;
+  color: #00ff99;
+  border: 1px solid #00ff99;
+}
+
+button {
+  width: 95%;
+  padding: 8px;
+  background: #00ff99;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: black;
+  color: #00ff99;
+  border: 1px solid #00ff99;
+}
+
+/* LANG BUTTON */
+.lang {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<button class="lang" onclick="toggleLang()">🌐 EN / AR</button>
+
+<header>
+<h1 id="title">🛠️ Cyber Tools Hub Pro</h1>
+<small id="sub">All-in-One Cyber Security Tools</small>
+</header>
+
+<div class="container">
+
+<!-- PASSWORD -->
+<div class="card">
+<h3 id="t1">🔐 Password Generator</h3>
+
+<select id="ptype">
+<option value="all">Letters + Numbers</option>
+<option value="letters">Letters Only</option>
+<option value="numbers">Numbers Only</option>
+</select>
+
+<input id="plen" type="number" placeholder="Length">
+<button onclick="genPass()">Generate</button>
+<p id="pass"></p>
+</div>
+
+<!-- PASSWORD CHECK -->
+<div class="card">
+<h3 id="t2">🔒 Password Checker</h3>
+<input id="checkpass" placeholder="Enter password">
+<button onclick="checkPass()">Check</button>
+<p id="score"></p>
+</div>
+
+<!-- BASE64 -->
+<div class="card">
+<h3 id="t3">🔗 Base64 Tool</h3>
+<input id="b64" placeholder="Text">
+<button onclick="enc()">Encode</button>
+<button onclick="dec()">Decode</button>
+<p id="b64out"></p>
+</div>
+
+<!-- HASH -->
+<div class="card">
+<h3 id="t4">🔐 Hash Generator (SHA-256)</h3>
+<input id="hashin" placeholder="Text">
+<button onclick="hash()">Generate</button>
+<p id="hashout"></p>
+</div>
+
+<!-- IP -->
+<div class="card">
+<h3 id="t5">🌐 IP Info</h3>
+<button onclick="getIP()">Get IP</button>
+<p id="ip"></p>
+</div>
+
+<!-- QR -->
+<div class="card">
+<h3 id="t6">📱 QR Generator</h3>
+<input id="qr" placeholder="Text or Link">
+<button onclick="makeQR()">Generate</button>
+<div id="qrout"></div>
+</div>
+
+<!-- SHORT -->
+<div class="card">
+<h3 id="t7">🔗 URL Shortener</h3>
+<input id="longurl" placeholder="Enter URL">
+<button onclick="short()">Shorten</button>
+<p id="short"></p>
+</div>
+
+</div>
+
+<script>
+
+/* MATRIX */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+let letters = "01";
+let fontSize = 14;
+let columns = canvas.width / fontSize;
+let drops = [];
+
+for(let x=0;x<columns;x++) drops[x]=1;
+
+function draw(){
+ctx.fillStyle="rgba(0,0,0,0.05)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="#00ff99";
+ctx.font=fontSize+"px monospace";
+
+for(let i=0;i<drops.length;i++){
+let text = letters[Math.floor(Math.random()*letters.length)];
+ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+
+if(drops[i]*fontSize>canvas.height && Math.random()>0.975){
+drops[i]=0;
+}
+drops[i]++;
+}
+}
+setInterval(draw,33);
+
+/* PASSWORD */
+function genPass(){
+let type=document.getElementById("ptype").value;
+let len=document.getElementById("plen").value;
+
+let letters="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+let numbers="0123456789";
+let chars=type==="letters"?letters:type==="numbers"?numbers:letters+numbers;
+
+let p="";
+for(let i=0;i<len;i++){
+p+=chars[Math.floor(Math.random()*chars.length)];
+}
+document.getElementById("pass").innerText=p;
+}
+
+/* CHECK */
+function checkPass(){
+let p=document.getElementById("checkpass").value;
+let score=0;
+
+if(p.length>6) score+=30;
+if(p.length>10) score+=30;
+if(/[A-Z]/.test(p)) score+=20;
+if(/[0-9]/.test(p)) score+=20;
+
+document.getElementById("score").innerText=score+"/100";
+}
+
+/* BASE64 */
+function enc(){
+document.getElementById("b64out").innerText=btoa(document.getElementById("b64").value);
+}
+function dec(){
+document.getElementById("b64out").innerText=atob(document.getElementById("b64").value);
+}
+
+/* HASH */
+async function hash(){
+let text=document.getElementById("hashin").value;
+let msgBuffer=new TextEncoder().encode(text);
+let hashBuffer=await crypto.subtle.digest("SHA-256",msgBuffer);
+let hashArray=Array.from(new Uint8Array(hashBuffer));
+let hashHex=hashArray.map(b=>b.toString(16).padStart(2,"0")).join("");
+document.getElementById("hashout").innerText=hashHex;
+}
+
+/* IP */
+function getIP(){
+fetch("https://api.ipify.org?format=json")
+.then(r=>r.json())
+.then(d=>{
+document.getElementById("ip").innerText=d.ip;
+});
+}
+
+/* QR */
+function makeQR(){
+let t=document.getElementById("qr").value;
+let url="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data="+t;
+document.getElementById("qrout").innerHTML=`<img src="${url}">`;
+}
+
+/* SHORT */
+function short(){
+let url=document.getElementById("longurl").value;
+fetch("https://is.gd/create.php?format=json&url="+url)
+.then(r=>r.json())
+.then(d=>{
+document.getElementById("short").innerText=d.shorturl;
+});
+}
+
+/* LANGUAGE */
+let lang="en";
+
+function toggleLang(){
+lang=lang==="en"?"ar":"en";
+
+document.getElementById("title").innerText =
+lang==="en"?"🛠️ Cyber Tools Hub Pro":"🛠️ مركز أدوات السايبر";
+
+document.getElementById("sub").innerText =
+lang==="en"?"All-in-One Cyber Security Tools":"كل أدوات السايبر في مكان واحد";
+}
+
+</script>
+
+</body>
+</html>
